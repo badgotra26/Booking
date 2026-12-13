@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaishno Devi Yatra Booking Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><h1>Shri Mata Vaishno Devi Yatra</h1><p>Ticket Booking System · Node.js Practical</p></div></header>
+<main class="wrap">
+  <div class="notice">Educational demo only — not connected to the Shrine Board and does not issue real Yatra permits.</div>
+  <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+  <section id="auth" class="cards">
+    <div class="panel"><h2>Passenger registration</h2>
+      <form id="registerForm" class="stack">
+        <label>Full name<input name="name" minlength="2" maxlength="80" required></label>
+        <label>Mobile number<input name="mobile" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required></label>
+        <label>Password (minimum 8 characters)<input type="password" name="password" minlength="8" required></label>
+        <button>Register</button>
+      </form>
+    </div>
+    <div class="panel"><h2>Passenger login</h2>
+      <form id="loginForm" class="stack">
+        <label>Mobile number<input name="mobile" inputmode="numeric" required></label>
+        <label>Password<input type="password" name="password" required></label>
+        <button>Login</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="dashboard" class="panel hidden">
+    <div class="bar"><h2>Welcome, <span id="passengerName"></span></h2><button id="logoutButton" class="secondary">Logout</button></div>
+    <h3>Book your Yatra</h3>
+    <form id="bookingForm" class="grid">
+      <label>Yatra date<input type="date" id="yatraDate" required></label>
+      <label>Number of passengers<select id="passengers"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+      <button id="bookButton">Submit booking</button>
+    </form>
+    <h3>Your bookings (loaded from server database)</h3>
+    <div id="bookings" class="table-wrap"><p>Loading bookings…</p></div>
+  </section>
+  <p class="foot">Browser JavaScript calls Express API endpoints. Express validates the request and reads/writes the local SQLite database.</p>
+</main>
+<script src="app.js"></script>
+</body></html>
