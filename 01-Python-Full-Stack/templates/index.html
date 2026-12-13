@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaishno Devi Yatra Booking Demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><div class="wrap"><h1>Shri Mata Vaishno Devi Yatra</h1><p>Ticket Booking System · Practical Demonstration</p></div></header>
+<main class="wrap">
+  <div class="notice">Educational demo only — not connected to the Shrine Board and does not issue real Yatra permits.</div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="message {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+
+  {% if user %}
+    <section class="panel">
+      <div class="bar"><h2>Welcome, {{ user }}</h2>
+        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="secondary">Logout</button></form>
+      </div>
+      <h3>Book a Yatra</h3>
+      <form method="post" action="{{ url_for('book') }}" class="grid">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label>Yatra date<input type="date" name="yatra_date" min="{{ today }}" required></label>
+        <label>Number of passengers<select name="passengers" required>{% for n in range(1,7) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label>
+        <button class="wide">Submit booking</button>
+      </form>
+      <h3>Your bookings (read from SQLite database)</h3>
+      {% if bookings %}
+      <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Date</th><th>Passengers</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      {% for b in bookings %}<tr><td>{{ b.booking_ref }}</td><td>{{ b.yatra_date }}</td><td>{{ b.passengers }}</td><td>{{ b.status }}</td><td>
+        {% if b.status == 'CONFIRMED' %}<form method="post" action="{{ url_for('cancel', booking_ref=b.booking_ref) }}" onsubmit="return confirm('Cancel this demo booking?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="danger">Cancel</button></form>{% else %}—{% endif %}
+      </td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<p>No bookings yet.</p>{% endif %}
+    </section>
+  {% else %}
+    <div class="cards">
+      <section class="panel"><h2>New passenger registration</h2>
+        <form method="post" action="{{ url_for('register') }}" class="stack">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label>Full name<input name="name" minlength="2" maxlength="80" required></label>
+          <label>Mobile number<input name="mobile" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required></label>
+          <label>Password (minimum 8 characters)<input type="password" name="password" minlength="8" required></label>
+          <button>Register</button>
+        </form>
+      </section>
+      <section class="panel"><h2>Passenger login</h2>
+        <form method="post" action="{{ url_for('login') }}" class="stack">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label>Mobile number<input name="mobile" inputmode="numeric" required></label>
+          <label>Password<input type="password" name="password" required></label>
+          <button>Login</button>
+        </form>
+      </section>
+    </div>
+  {% endif %}
+  <p class="foot">Data is saved locally in <code>yatra.db</code>. Bookings are confirmed only after a successful database insert.</p>
+</main>
+</body></html>
